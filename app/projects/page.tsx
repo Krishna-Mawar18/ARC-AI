@@ -64,7 +64,7 @@ export default function ProjectsPage() {
                 )}
                 <button
                   onClick={signOut}
-                  className="rounded-lg border border-border px-3 py-1.5 text-sm text-muted transition-colors hover:text-primary"
+                  className="rounded-lg border border-border px-3 py-1.5 text-sm text-primary transition-colors hover:text-accent hover:border-accent"
                 >
                   Sign Out
                 </button>
@@ -113,7 +113,7 @@ export default function ProjectsPage() {
         ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {projects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+              <ProjectCard key={project.id} project={project} onUpdate={fetchProjects} />
             ))}
           </div>
         )}

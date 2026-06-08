@@ -7,6 +7,7 @@ import { DocumentUpload } from '@/components/DocumentUpload'
 import { ModeToggle } from '@/components/ModeToggle'
 import { ArtifactViewer } from '@/components/ArtifactViewer'
 import { DocumentViewer } from '@/components/DocumentViewer'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import type { Message, ChatMode, Artifact, Document } from '@/types'
 import ReactMarkdown from 'react-markdown'
@@ -27,6 +28,7 @@ export default function ChatPage({ params }: { params: Promise<{ projectId: stri
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [selectedDocument, setSelectedDocument] = useState<Document | null>(null)
   const [deletingDoc, setDeletingDoc] = useState<string | null>(null)
+  const [showClearConfirm, setShowClearConfirm] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
@@ -184,6 +186,21 @@ export default function ChatPage({ params }: { params: Promise<{ projectId: stri
       }
     } catch {
       console.error('Failed to generate artifact')
+    }
+  }
+
+  const handleClearChat = async () => {
+    try {
+      const response = await fetchWithAuth(`/api/messages?projectId=${projectId}`, {
+        method: 'DELETE',
+      })
+      if (response.ok) {
+        setMessages([])
+      }
+    } catch {
+      console.error('Failed to clear chat')
+    } finally {
+      setShowClearConfirm(false)
     }
   }
 
@@ -383,6 +400,16 @@ export default function ChatPage({ params }: { params: Promise<{ projectId: stri
             </button>
           )}
           <span className="text-sm font-semibold text-primary">Chat</span>
+          <div className="ml-auto flex items-center gap-2">
+            {messages.length > 0 && (
+              <button
+                onClick={() => setShowClearConfirm(true)}
+                className="rounded-lg px-2 py-1 text-xs text-muted transition-colors hover:bg-destructive/10 hover:text-destructive"
+              >
+                Clear chat
+              </button>
+            )}
+          </div>
         </header>
 
         {/* Messages */}
@@ -475,6 +502,16 @@ export default function ChatPage({ params }: { params: Promise<{ projectId: stri
           onClose={() => setSelectedArtifact(null)}
         />
       )}
+
+      <ConfirmDialog
+        open={showClearConfirm}
+        title="Clear Chat"
+        message="Are you sure you want to clear all messages? This action cannot be undone."
+        confirmLabel="Clear"
+        variant="danger"
+        onConfirm={handleClearChat}
+        onCancel={() => setShowClearConfirm(false)}
+      />
     </div>
   )
 }

@@ -53,7 +53,18 @@ export function useAuth(): AuthState {
   }, [])
 
   const signIn = useCallback(async () => {
-    await signInWithGoogle()
+    try {
+      await signInWithGoogle()
+    } catch (err: unknown) {
+      if (
+        err instanceof Error &&
+        (('code' in err && (err as { code: string }).code === 'auth/cancelled-popup-request') ||
+          err.message?.includes('auth/cancelled-popup-request'))
+      ) {
+        return
+      }
+      console.error('Sign-in failed:', err)
+    }
   }, [])
 
   const signOut = useCallback(async () => {

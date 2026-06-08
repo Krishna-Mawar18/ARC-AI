@@ -6,10 +6,22 @@ export async function extractText(
   fileType: 'pdf' | 'docx'
 ): Promise<string> {
   if (fileType === 'pdf') {
-    const { PDFParse } = await import('pdf-parse')
-    const parser = new PDFParse({ data: fileBuffer })
-    const result = await parser.getText()
-    return result.text
+    const pdfjsLib = await import('pdfjs-dist/legacy/build/pdf.mjs')
+    // @ts-expect-error - no declaration file for the worker module
+    await import('pdfjs-dist/legacy/build/pdf.worker.mjs')
+
+    const doc = await pdfjsLib.getDocument({
+      data: new Uint8Array(fileBuffer),
+    }).promise
+
+    let text = ''
+    for (let i = 1; i <= doc.numPages; i++) {
+      const page = await doc.getPage(i)
+      const content = await page.getTextContent()
+      text += content.items.map((item) => ('str' in item ? item.str : '')).join(' ') + '\n'
+    }
+
+    return text
   }
 
   if (fileType === 'docx') {
@@ -57,16 +69,12 @@ const embeddingsModel = new OpenAIEmbeddings({
 })
 
 export async function generateEmbeddings(chunks: string[]): Promise<number[][]> {
-  const results: number[][] = []
-  for (const chunk of chunks) {
-    try {
-      const [embedding] = await embeddingsModel.embedDocuments([chunk])
-      results.push(embedding)
-    } catch {
-      console.warn('Failed to generate embedding for chunk, skipping')
-    }
+  try {
+    return await embeddingsModel.embedDocuments(chunks)
+  } catch {
+    console.warn('Failed to generate embeddings, storing chunks without vectors')
+    return []
   }
-  return results
 }
 
 export async function storeChunks(
