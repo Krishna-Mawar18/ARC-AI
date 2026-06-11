@@ -29,10 +29,13 @@ export default function SignInPage() {
       <div className="w-full max-w-sm">
         <div className="rounded-xl border border-border bg-surface px-8 py-10 shadow-sm">
           <div className="mb-8 text-center">
+            <div className="mb-4 flex justify-center">
+              <img src="/logo.png" alt="ARC" className="h-12 w-12" />
+            </div>
             <h1 className="font-serif text-3xl font-bold text-primary">
               ARC
             </h1>
-            <p className="mt-2 text-sm text-muted">Welcome back</p>
+            <p className="mt-2 text-sm text-muted">Sign in to your account</p>
           </div>
 
           <button
